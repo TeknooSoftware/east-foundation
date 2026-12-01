@@ -109,6 +109,7 @@ class SchemaDescriberTest extends TestCase
                     'description' => ['type' => ['string', 'null']],
                     'kind' => ['type' => 'string', 'const' => 'constant value'],
                     'exported' => new stdClass(),
+                    'masked' => ['type' => 'string'],
                     'tags' => new stdClass(),
                 ],
                 'required' => [
@@ -130,6 +131,7 @@ class SchemaDescriberTest extends TestCase
                     'description',
                     'kind',
                     'exported',
+                    'masked',
                     'tags',
                 ],
             ],

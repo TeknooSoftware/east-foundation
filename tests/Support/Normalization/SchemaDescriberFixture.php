@@ -94,6 +94,9 @@ class SchemaDescriberFixture implements NormalizableInterface
     #[Normalize('api', loader: [SchemaDescriberFixture::class, 'export'])]
     protected string $exported = '';
 
+    #[SchemaDescriberClosureLoaderFixture]
+    protected array $masked = [];
+
     #[Normalize('api')]
     protected array $tags = [];
 

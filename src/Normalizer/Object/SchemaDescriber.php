@@ -26,11 +26,13 @@ declare(strict_types=1);
 namespace Teknoo\East\Foundation\Normalizer\Object;
 
 use BackedEnum;
+use Closure;
 use DateTimeInterface;
 use DomainException;
 use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionEnum;
+use ReflectionFunction;
 use ReflectionNamedType;
 use ReflectionType;
 use ReflectionUnionType;
@@ -173,8 +175,13 @@ class SchemaDescriber
                 continue;
             }
 
-            if (null !== $loader && !is_string($loader)) {
-                //The result of a callable given to the attribute is unknown
+            if ($loader instanceof Closure) {
+                //AutoTrait calls a closure given to the attribute
+                $type = (new ReflectionFunction($loader))->getReturnType();
+            }
+
+            if (null !== $loader && !is_string($loader) && !$loader instanceof Closure) {
+                //AutoTrait exports another callable as it is
                 $type = null;
             }
 
