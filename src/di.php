@@ -36,6 +36,7 @@ use Teknoo\East\Foundation\Liveness\TimeoutService;
 use Teknoo\East\Foundation\Liveness\TimeoutServiceInterface;
 use Teknoo\East\Foundation\Manager\Manager;
 use Teknoo\East\Foundation\Manager\ManagerInterface;
+use Teknoo\East\Foundation\Normalizer\Object\SchemaDescriber;
 use Teknoo\East\Foundation\Processor\Processor;
 use Teknoo\East\Foundation\Processor\ProcessorInterface;
 use Teknoo\East\Foundation\Processor\LoopDetector;
@@ -144,6 +145,8 @@ return [
             get(ProcessorPlanInterface::class),
             get(LoopDetectorInterface::class)
         ),
+
+    SchemaDescriber::class => create(),
 
     DatesService::class => create(),
     SleepServiceInterface::class => get(SleepService::class),
