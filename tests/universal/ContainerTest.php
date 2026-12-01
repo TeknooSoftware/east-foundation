@@ -42,6 +42,7 @@ use Teknoo\East\Foundation\Liveness\TimeoutService;
 use Teknoo\East\Foundation\Liveness\TimeoutServiceInterface;
 use Teknoo\East\Foundation\Manager\Manager;
 use Teknoo\East\Foundation\Manager\ManagerInterface;
+use Teknoo\East\Foundation\Normalizer\Object\SchemaDescriber;
 use Teknoo\East\Foundation\Processor\LoopDetector;
 use Teknoo\East\Foundation\Processor\LoopDetectorInterface;
 use Teknoo\East\Foundation\Processor\Processor;
@@ -336,6 +337,15 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(
             DatesService::class,
             $container->get(DatesService::class)
+        );
+    }
+
+    public function testSchemaDescriber(): void
+    {
+        $container = $this->buildContainer();
+        $this->assertInstanceOf(
+            SchemaDescriber::class,
+            $container->get(SchemaDescriber::class)
         );
     }
 
