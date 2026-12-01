@@ -34,6 +34,7 @@ use ReflectionEnum;
 use ReflectionNamedType;
 use ReflectionType;
 use ReflectionUnionType;
+use stdClass;
 use Teknoo\Recipe\Promise\PromiseInterface;
 
 use function array_intersect;
@@ -47,7 +48,7 @@ use function is_string;
 /**
  * Service to describe with a JSON Schema the data that an object with `AutoTrait` exports for some groups.
  * It reads the attributes `Normalize` and `ClassGroup` with the rules of `AutoTrait`. A type that it cannot find
- * gives an empty array: a schema that accepts all values, to encode as an empty JSON object.
+ * gives an empty `stdClass`: a schema that accepts all values, encoded as an empty JSON object.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -58,7 +59,7 @@ class SchemaDescriber
 {
     /**
      * @param string[] $groups an empty list is the group `default`, like `AutoTrait` without groups in its context
-     * @param PromiseInterface<array<string, mixed>, mixed> $promise
+     * @param PromiseInterface<array<string, mixed>|stdClass, mixed> $promise
      */
     public function describe(string $className, array $groups, PromiseInterface $promise): self
     {
@@ -72,9 +73,14 @@ class SchemaDescriber
             $groups = ['default'];
         }
 
-        $promise->success(
-            $this->describeClass(new ReflectionClass($className), $groups, [])
-        );
+        $schema = $this->describeClass(new ReflectionClass($className), $groups, []);
+        if ([] === $schema) {
+            $promise->success(new stdClass());
+
+            return $this;
+        }
+
+        $promise->success($schema);
 
         return $this;
     }
@@ -172,7 +178,12 @@ class SchemaDescriber
                 $type = null;
             }
 
-            $properties[$name] = $this->describeType($type, $exportingClass, $groups, $describedClasses);
+            $propertySchema = $this->describeType($type, $exportingClass, $groups, $describedClasses);
+            if ([] === $propertySchema) {
+                $propertySchema = new stdClass();
+            }
+
+            $properties[$name] = $propertySchema;
         }
 
         if (empty($properties)) {

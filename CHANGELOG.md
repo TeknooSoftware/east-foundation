@@ -5,7 +5,7 @@
 
 #### Evolutions
 - `SchemaDescriber` describes with a JSON Schema the data that an object with `AutoTrait` exports for some groups,
-  from its attributes `Normalize` and `ClassGroup`.
+  from its attributes `Normalize` and `ClassGroup`. An unknown type gives an empty `stdClass`, encoded as `{}`.
 
 ## [9.5.3] - Release pending
 ### Stable Release

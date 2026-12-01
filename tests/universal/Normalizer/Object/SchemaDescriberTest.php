@@ -35,9 +35,11 @@ use Teknoo\Tests\East\Support\Normalization\SchemaDescriberChildFixture;
 use Teknoo\Tests\East\Support\Normalization\SchemaDescriberFixture;
 use Teknoo\Tests\East\Support\Normalization\SchemaDescriberWithoutAttributesFixture;
 use Teknoo\Tests\East\Support\Normalization\SchemaDescriberWithTraitFixture;
+use stdClass;
 use Throwable;
 
 use function array_keys;
+use function json_encode;
 
 /**
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
@@ -48,13 +50,13 @@ class SchemaDescriberTest extends TestCase
 {
     /**
      * @param string[] $groups
-     * @return array<string, mixed>|Throwable
+     * @return array<string, mixed>|stdClass|Throwable
      */
-    private function describe(string $className, array $groups): array|Throwable
+    private function describe(string $className, array $groups): array|stdClass|Throwable
     {
-        /** @var Promise<array<string, mixed>, array<string, mixed>|Throwable, mixed> $promise */
+        /** @var Promise<array<string, mixed>|stdClass, array<string, mixed>|stdClass|Throwable, mixed> $promise */
         $promise = new Promise(
-            static fn (array $schema): array => $schema,
+            static fn (array|stdClass $schema): array|stdClass => $schema,
             static fn (Throwable $error): Throwable => $error,
         );
 
@@ -75,7 +77,7 @@ class SchemaDescriberTest extends TestCase
             'type' => ['object', 'null'],
             'properties' => [
                 'code' => ['type' => 'string'],
-                'owner' => [],
+                'owner' => new stdClass(),
             ],
             'required' => ['code', 'owner'],
         ];
@@ -83,7 +85,7 @@ class SchemaDescriberTest extends TestCase
 
     public function testDescribeWithApiGroup(): void
     {
-        self::assertSame(
+        self::assertEquals(
             [
                 'type' => 'object',
                 'properties' => [
@@ -95,19 +97,19 @@ class SchemaDescriberTest extends TestCase
                     'status' => ['type' => 'string', 'enum' => ['active', 'disabled']],
                     'level' => ['type' => ['integer', 'null'], 'enum' => [1, 2, null]],
                     'nested' => $this->nestedWithoutOwner(),
-                    'previous' => [],
+                    'previous' => new stdClass(),
                     'reference' => ['anyOf' => [['type' => 'string'], ['type' => 'integer']]],
                     'optionalReference' => [
                         'anyOf' => [['type' => 'string'], ['type' => 'integer'], ['type' => 'null']],
                     ],
-                    'mixedUnion' => [],
+                    'mixedUnion' => new stdClass(),
                     'label' => ['type' => 'string'],
                     'lines' => ['type' => 'integer'],
-                    'origin' => [],
+                    'origin' => new stdClass(),
                     'description' => ['type' => ['string', 'null']],
                     'kind' => ['type' => 'string', 'const' => 'constant value'],
-                    'exported' => [],
-                    'tags' => [],
+                    'exported' => new stdClass(),
+                    'tags' => new stdClass(),
                 ],
                 'required' => [
                     '@class',
@@ -133,6 +135,19 @@ class SchemaDescriberTest extends TestCase
             ],
             $this->describe(SchemaDescriberFixture::class, ['api']),
         );
+    }
+
+    public function testFreeSchemasAreEncodedAsJsonObjects(): void
+    {
+        $schema = $this->describe(SchemaDescriberFixture::class, ['api']);
+        self::assertIsArray($schema);
+        self::assertIsArray($schema['properties']);
+
+        self::assertSame(
+            '{"type":["object","null"],"properties":{"code":{"type":"string"},"owner":{}},"required":["code","owner"]}',
+            json_encode($schema['properties']['nested']),
+        );
+        self::assertSame('{}', json_encode($this->describe(SchemaDescriberWithoutAttributesFixture::class, ['api'])));
     }
 
     public function testDescribeWithCrudGroupKeepsTheLastPropertyOfAName(): void
@@ -190,7 +205,7 @@ class SchemaDescriberTest extends TestCase
         self::assertSame(['type' => 'string'], $schema['properties']['code'] ?? null);
         self::assertSame(['object', 'null'], $schema['properties']['owner']['type'] ?? null);
         //The fixture refers back to this class: the cycle is not described again
-        self::assertSame([], $schema['properties']['owner']['properties']['nested'] ?? null);
+        self::assertEquals(new stdClass(), $schema['properties']['owner']['properties']['nested'] ?? null);
     }
 
     public function testDescribeWithoutGroupsUsesTheDefaultGroup(): void
@@ -217,8 +232,8 @@ class SchemaDescriberTest extends TestCase
 
     public function testDescribeAClassWithoutAttributes(): void
     {
-        self::assertSame(
-            [],
+        self::assertEquals(
+            new stdClass(),
             $this->describe(SchemaDescriberWithoutAttributesFixture::class, ['api']),
         );
     }
